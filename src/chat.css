@@ -1,0 +1,6 @@
+.assistant { margin-top: 0; }
+.assistant > * + * { margin-top: 10px; }
+#agent-app { --ns-font: Instrument, system-ui, sans-serif; --ns-primary: var(--brand); --ns-accent: var(--brand); --ns-border: #cfd9d5; --ns-fg: #16211e; --ns-muted: #55625e; --ns-msgbg: #eef3f1; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 600px; }
+#agent-app input, #agent-app textarea, #agent-app select { min-height: 0; }
+#agent-app button { min-height: 0; }

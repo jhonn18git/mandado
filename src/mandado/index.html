@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mandado: all your errands in one plan</title>
+  <meta name="description" content="Say what you need to get done. Each small shop's own assistant answers, and you get one plan.">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' rx='2' fill='%230c5c4c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="mandado.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body class="mandado">
+  <header class="front">
+    <p class="wordmark">Mandado</p>
+    <h1>Three shops, one trip.</h1>
+    <p class="line">In Bolivia a <em lang="es">mandado</em> is an errand. Say what you need to get done and when. Each shop's own assistant answers, and you get one plan that fits.</p>
+  </header>
+  <main>
+    <section class="split" aria-labelledby="plan-heading">
+      <form id="errand-form" class="booking" novalidate>
+        <h2 id="plan-heading">Your errands</h2>
+          {{picks}}
+        <div class="pair three">
+          <label>Day <input id="day" type="date"></label>
+          <label>From <input id="from" type="time" value="08:00" step="900"></label>
+          <label>Home by <input id="until" type="time" value="13:00" step="900"></label>
+        </div>
+        <label>Budget in Bs, if you have one <input id="budget" type="number" min="0" step="10" inputmode="numeric"></label>
+        <button>Plan it</button>
+        <p class="note">This reads the public timetables of the shops you pick ({{hosts}}). No AI key needed.</p>
+        <p id="plan-message" class="message" role="status"></p>
+      </form>
+      <div>
+        <div id="ticket" class="ticket" aria-live="polite"></div>
+        <button id="clear" class="plain" type="button" hidden>Clear the plan</button>
+      </div>
+    </section>
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Or just say it</h2>
+      <p>Write it the way you would tell a friend. Before each shop is contacted, you see its name and the question, and you decide.</p>
+      <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings below. Shops never get your key. To book, each shop opens its own window, and your name and phone stay there.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+    <section class="directory" aria-labelledby="shops-heading">
+      <h2 id="shops-heading">The shops</h2>
+      <p>Each one has its own website and its own assistant. Mandado does not own their data: it asks.</p>
+      <ul>
+        {{shops}}
+      </ul>
+    </section>
+  </main>
+  <footer><p>A working demo with made-up shops. No booking is stored and no money moves.</p></footer>
+</body>
+</html>
