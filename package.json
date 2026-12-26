@@ -1,0 +1,8 @@
+{
+  "name": "mandado",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": { "build": "node build.mjs", "start": "node serve.mjs", "test": "node --test tests/*.test.mjs" },
+  "devDependencies": { "@sentry/browser": "11.29.0", "esbuild": "^0.28.2" }
+}

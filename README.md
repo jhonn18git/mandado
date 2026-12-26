@@ -34,7 +34,7 @@ Without an AI key, the form on the page makes the same plan with the same code.
 
 ## Run it
 
-You need Node.js 22 or newer, `npm i --no-save @sentry/browser esbuild`, and the challenge
+You need Node.js 22 or newer, `npm install`, and the challenge
 repository next to this folder:
 
 ```shell
