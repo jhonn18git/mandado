@@ -4,7 +4,7 @@ import { SHOP } from "./shop-data.js";
 
 export class ShopSchemas {
   static serviceId() {
-    return { type: "string", enum: SHOP.services.map((service) => service.id), description: "Service id from website_get_services." };
+    return { type: "string", enum: SHOP.services.map((service) => service.id), description: "Service id from the list in your instructions." };
   }
 
   static date() {
@@ -21,7 +21,7 @@ export class ShopSchemas {
   static services() {
     return {
       name: "get_services",
-      description: `Read what ${SHOP.name} does: services with ids, minutes and prices, opening hours, today's date, the address and the page's link. Changes nothing. Call it first, before answering or using another tool.`,
+      description: `Read what ${SHOP.name} does: services with ids, minutes and prices, opening hours, today's date, the address and the page's link. Changes nothing. Call it only for hours, the address or notes: ids, minutes and prices are already in your instructions.`,
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
     };
@@ -30,7 +30,7 @@ export class ShopSchemas {
   static times() {
     return {
       name: "find_times",
-      description: "Read the free start times for one service on one day, with its price and length. Changes nothing. Call website_get_services first for the ids and today's date.",
+      description: "Read the free start times for one service on one day, with its price and length. Changes nothing. Call it only when the request asks what is free.",
       effect: "read",
       inputSchema: { type: "object", additionalProperties: false, required: ["serviceId", "date"], properties: { serviceId: ShopSchemas.serviceId(), date: ShopSchemas.date() } },
     };

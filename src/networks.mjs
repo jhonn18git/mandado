@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 // Writes each site's agent network in HOCON.
-const GROUNDING = (cannot, read) => `Facts come only from tool results and from this conversation.
+const GROUNDING = (cannot, read, known = "") => `Facts come only from tool results${known} and from this conversation.
 If a result does not contain a fact, say you do not know. Do not guess.
 Never invent prices, availability, times, IDs, codes or statuses.
 Offer only what your tools can do. For anything you have no tool for, say it is done on this site's own page.
@@ -66,7 +66,7 @@ export function shopNetwork(shop) {
     comment: `${shop.name} assistant.`,
     description: `Answers questions about ${shop.name} and finds a free time for a visit.`,
     queries: queriesFor(shop),
-    strings: { grounding_rules: GROUNDING(shop.cannot, "website_get_services"), cruse_rules: CRUSE },
+    strings: { grounding_rules: GROUNDING(shop.cannot, "website_get_services", ", from the list of services below"), cruse_rules: CRUSE },
     agents: [agent(shop.front, `Knows what ${shop.name} offers: ${shop.offers}. Gives service ids, prices and free times, and books visits.`,
       `You are the assistant of ${shop.name}, a ${shop.kind.toLowerCase()} that offers ${shop.offers}.
 {grounding_rules}
@@ -110,7 +110,8 @@ How to work:
 ${tools}
 - To plan, ask each shop that is needed only for the id and price of the service that fits, such as "Which service id fits a yearly dog vaccine? Price?". Leave the day and the time out of that question: website_plan_errand reads the shops' free times itself. Ask only shops the errand needs, and ask all of them in the same step: send all the shop calls together, not one after another.
 - When they have answered, call website_plan_errand once, in the next step, with the shop ids and service ids. The page picks the times and works out the walking and the total, so never ask the visitor to choose times. Then give the plan in a few lines: time, shop, service, price, and the total against the budget.
-- If one shop did not answer or the visitor declined it, plan the rest and say what is missing.
+- When a shop's assistant fails, or a result starts with "Skipped" or "Error from", never call that shop again for this message: the answer will not change. If the visitor agreed to contact it, call website_plan_errand with your best guess of the service id, such as vaccine. A wrong id books nothing, and the page answers with the ids that shop has.
+- If the visitor declined a shop, plan the rest and say what is missing.
 - When the visitor asks to book, call bookings_desk with every stop that has no booking code: shop, service id, date and time. Before that, make sure a plan is on the page.
 {partner_rules}
 {cruse_rules}`,
