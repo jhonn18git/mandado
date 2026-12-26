@@ -30,9 +30,15 @@ function manifest(site, { brand, description, queries, primary, tools, peers }) 
   };
 }
 
+// What a shop's hidden bridge page needs. Named in a Link header, they load side by side.
+// Without it the browser finds them one import at a time, which took 4 to 7 seconds.
+const BRIDGE = ["runtime/action-bridge.js", "runtime/action-transport.js", "runtime/actions.js", "runtime/form-actions.js", "runtime/discovered-actions.js", "runtime/web-crypto.js", "runtime/trusted-types.js", "bridge/bridge-actions.js", "bridge/booking-window.js", "js/shop-data.js", "js/shop-schemas.js", "js/timetable.js"];
+
 function headers(site) {
+  const quick = { source: "/(runtime|js|bridge|fonts)/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=600, stale-while-revalidate=86400" }] };
+  const preload = { source: "/bridge/action-bridge.html", headers: [{ key: "Link", value: BRIDGE.map((path) => `</${path}>; rel=modulepreload`).join(", ") }] };
   const open = ["/agent-manifest.json", `/${site.network}.network.json`, "/links.json", "/agent-mcp.json", "/timetable.json", "/.well-known/(.*)"];
-  return { headers: [...open.map((source) => ({ source, headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] })), { source: "/runtime/sandbox-worker.js", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'" }] }] };
+  return { headers: [quick, ...(site.services ? [preload] : []), ...open.map((source) => ({ source, headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] })), { source: "/runtime/sandbox-worker.js", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'" }] }] };
 }
 
 async function common(site, out, network, data) {

@@ -46,7 +46,7 @@ export class App {
 
   getErrand() {
     return {
-      today: Timetable.isoDate(new Date()), weekday: new Date().toLocaleDateString("en-GB", { weekday: "long" }),
+      today: Timetable.isoDate(new Date()), timeNow: Timetable.clock(new Date().getHours() * 60 + new Date().getMinutes()), nextDays: Timetable.nextDays(),
       shops: DIRECTORY.map(({ id, name, kind, offers, page }) => ({ id, name, kind, offers, page, visitorAgreedToContact: this.agreed.has(id) })),
       plan: this.plan,
     };

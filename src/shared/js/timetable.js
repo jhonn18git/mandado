@@ -43,6 +43,19 @@ export class Timetable {
     return Timetable.parseDate(text).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   }
 
+  /**
+   * The date each day name means now. After noon, today's name means next week: a visitor
+   * who says "Saturday morning" on Saturday afternoon does not mean the morning that passed.
+   */
+  static nextDays(now = new Date()) {
+    const days = {};
+    for (let ahead = now.getHours() < 12 ? 0 : 1; Object.keys(days).length < 7; ahead += 1) {
+      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead);
+      days[day.toLocaleDateString("en-GB", { weekday: "long" })] = Timetable.isoDate(day);
+    }
+    return days;
+  }
+
   serviceIds() {
     return this.data.services.map((service) => service.id);
   }
