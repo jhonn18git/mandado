@@ -2,6 +2,7 @@
 // origins.json maps each site id to its public https address, ending in "/".
 import { execFileSync } from "node:child_process";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import esbuild from "esbuild";
 import { FRONT, SHOPS } from "./src/shops/shops.mjs";
 import { frontNetwork, frontQueries, queriesFor, shopNetwork } from "./src/networks.mjs";
 
@@ -58,6 +59,8 @@ async function mountScript(greeting, page) {
     .replace(/static GREETING = .*;/, `static GREETING = ${JSON.stringify(greeting)};`)
     .replace(dialogs, "static DIALOGS = {};")
     .replace(/ {4}\/\/ TODO: return details[\s\S]*?(?= {4}return \{\};)/, "")
+    .replace("AssistantMount.engine = booted.engine;", page ? 'AssistantMount.engine = booted.engine;\n      // Tracing is off unless the address asks for it with ?trace=on.\n      if (/[?&]trace=on\\b/.test(location.search)) {\n        const { startTracing } = await import("./tracing.js");\n        AssistantMount.mirror = startTracing(booted.engine);\n      }' : "AssistantMount.engine = booted.engine;")
+    .replace("const answer = AssistantMount.defaultConsent(info);", page ? "const card = AssistantMount.defaultConsent(info);\n    const answer = AssistantMount.mirror ? AssistantMount.mirror.waiting(`wait for the visitor: ${info.peerLabel}`, card) : card;" : "const answer = AssistantMount.defaultConsent(info);")
     .replace("const decision = await answer;", page ? 'const decision = await answer;\n    // The planner may now read this shop\'s public timetable too.\n    if (decision === "allow" || decision === "always") {\n      App.page.agree(info.peerOrigin);\n    }' : "const decision = await answer;");
 }
 
@@ -106,3 +109,7 @@ await writeFile(`${out}/index.html`, await template("mandado/index.html", {
 }));
 await writeFile(`${out}/site.js`, await mountScript("Hello. Tell me what you need to get done, which day, and your budget if you have one. I ask the shops and put it in order.", "mandado.js"));
 build(front);
+
+// Agent tracing needs a Sentry DSN. Without one, ?trace=on does nothing.
+const start = (await readFile("src/tracing/start.js", "utf8")).replace("__SENTRY_DSN__", process.env.SENTRY_DSN ?? "").replace("__RELEASE__", process.env.RELEASE ?? "local");
+await esbuild.build({ stdin: { contents: start, resolveDir: "src/tracing", sourcefile: "start.js" }, bundle: true, minify: true, format: "esm", target: "es2022", outfile: `${out}/tracing.js`, legalComments: "eof" });

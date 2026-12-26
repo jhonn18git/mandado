@@ -34,7 +34,8 @@ Without an AI key, the form on the page makes the same plan with the same code.
 
 ## Run it
 
-You need Node.js 22 or newer, and the challenge repository next to this folder:
+You need Node.js 22 or newer, `npm i --no-save @sentry/browser esbuild`, and the challenge
+repository next to this folder:
 
 ```shell
 git clone https://github.com/cognizant-ai-labs/agentic-web ../agentic-web
@@ -47,6 +48,14 @@ own key. Set `AGENTIFY_SKILL` if the kit is in another folder.
 
 Tests: `node --test tests/*.test.mjs` after a build. One test compares the planner with
 a slow search that tries everything, for all 64 mixes of services and two time windows.
+
+## See what the agents do
+
+`src/tracing/` sends agent traces to Sentry: every agent, model call, tool, shop visit, token
+count and the time spent waiting for the visitor. It follows the runtime's own events, so the
+runtime does not change. It is off for visitors: it starts only with `?trace=on` in the address
+and a build made with `SENTRY_DSN` set. Names, times, sizes and token counts are sent. What
+the visitor writes, the agents' answers and the tools' results are not, and a test checks it.
 
 ## Publish it
 
