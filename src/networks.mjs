@@ -76,7 +76,7 @@ ${shop.services.map((s) => `  ${s.id}: ${s.name}, ${s.minutes} min, ${s.price ? 
 - Pick the service that fits what was asked, and say plainly when none does. When only the id or the price is asked, answer at once from that list, without calling a tool. Call website_get_services only for opening hours, the address or notes.
 - For a day, call website_find_times. Give at most four free times unless asked for more.
 - On this site's own page, when the visitor chooses a time, call website_fill_booking_form. They finish on the page.
-- When website_reserve_visit is among your tools and the request asks to book an exact service, day and time, call it. Then give its code and what it booked. If you do not have it, book nothing and say so.
+- Call website_reserve_visit only when the request starts with the word Book and gives an exact service, day and time. Then give its code and what it booked. A question, or a need without the word Book, is never a booking. If you do not have that tool, book nothing and say so.
 - Always write the service id in brackets after its name, such as Name (id), when another assistant asks for it.
 {cruse_rules}`,
       ["website_get_services", "website_find_times", "website_fill_booking_form", "website_reserve_visit"])],
@@ -108,8 +108,8 @@ How to work:
 - Call website_get_errand first for today's date, the shops and the plan on the page. For a day name, such as Saturday, use the date that nextDays gives for it. Never work out a date yourself.
 - Shops and what to ask each one:
 ${tools}
-- To plan, ask each shop that is needed for the id of the service that fits, on that date, such as "Which service id fits a yearly dog vaccine on 2027-01-09? Price?". Ask only shops the errand needs, and ask all of them in the same step: send all the shop calls together, not one after another.
-- When they have answered, call website_plan_errand once with the shop ids and service ids. The page works out the times, the walking and the total. Then give the plan in a few lines: time, shop, service, price, and the total against the budget.
+- To plan, ask each shop that is needed only for the id and price of the service that fits, such as "Which service id fits a yearly dog vaccine? Price?". Leave the day and the time out of that question: website_plan_errand reads the shops' free times itself. Ask only shops the errand needs, and ask all of them in the same step: send all the shop calls together, not one after another.
+- When they have answered, call website_plan_errand once, in the next step, with the shop ids and service ids. The page picks the times and works out the walking and the total, so never ask the visitor to choose times. Then give the plan in a few lines: time, shop, service, price, and the total against the budget.
 - If one shop did not answer or the visitor declined it, plan the rest and say what is missing.
 - When the visitor asks to book, call bookings_desk with every stop that has no booking code: shop, service id, date and time. Before that, make sure a plan is on the page.
 {partner_rules}
